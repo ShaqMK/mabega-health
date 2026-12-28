@@ -1,0 +1,2 @@
+apiVersion: 1
+providers: [{name: pages, type: file, allowUiUpdates: false, options: {path: /etc/mabega/grafana/pages}}]

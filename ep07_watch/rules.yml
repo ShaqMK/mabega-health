@@ -1,0 +1,11 @@
+# Prometheus reads these every minute. hour() is in UTC: 3 there is 06:00 in Nairobi, and midnight there is 03:00
+groups:
+  - name: mabega
+    rules:
+      - alert: ClinicFileMissing                  # today's file isn't here by the time we agreed
+        expr: last_over_time(mabega_file_landed_seconds[2d]) < scalar(vector(time() - time() % 86400)) and on() hour() >= 3
+        for: 5m                                   # the 06:00 run needs a moment to report
+      - alert: ClinicFileStillMissing             # 09:00: stop waiting, and phone the clinic
+        expr: last_over_time(mabega_file_landed_seconds[2d]) < scalar(vector(time() - time() % 86400)) and on() hour() >= 6
+      - alert: NightDidNotRun                     # the watcher itself is silent
+        expr: time() - last_over_time(mabega_night_last_success_seconds[7d]) > 26 * 3600 or absent_over_time(mabega_night_last_success_seconds[7d])

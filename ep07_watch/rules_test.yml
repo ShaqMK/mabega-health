@@ -1,0 +1,22 @@
+# promtool test rules rules_test.yml     Time starts at 1970-01-01 00:00 UTC, which is 03:00 in Nairobi
+rule_files: [rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: one clinic sends today's file, one doesn't
+    interval: 5m
+    input_series:
+      - {series: 'mabega_file_landed_seconds{clinic="C01"}', values: "3600x12 _x287 90000x12 _x700"}       # yesterday 04:00, then today 04:00
+      - {series: 'mabega_file_landed_seconds{clinic="C11"}', values: "3600x12 _x700"}                       # yesterday only
+    alert_rule_test:
+      - {eval_time: 26h30m, alertname: ClinicFileMissing, exp_alerts: []}                                    # 05:30: too early to say
+      - {eval_time: 27h6m, alertname: ClinicFileMissing, exp_alerts: [{exp_labels: {clinic: C11}}]}                                                  # 06:06: C11 only
+  - name: the night stops running
+    interval: 5m
+    input_series: [{series: mabega_night_last_success_seconds, values: "10800x3 _x700"}]
+    alert_rule_test:
+      - {eval_time: 24h, alertname: NightDidNotRun, exp_alerts: []}
+      - {eval_time: 30h, alertname: NightDidNotRun, exp_alerts: [{}]}
+  - name: the night has never run at all
+    interval: 5m
+    input_series: [{series: other, values: "1x10"}]
+    alert_rule_test: [{eval_time: 1h, alertname: NightDidNotRun, exp_alerts: [{}]}]

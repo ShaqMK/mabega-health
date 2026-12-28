@@ -1,0 +1,23 @@
+# Episode 7: the Collector, Prometheus, and one container that runs the night. Only your own computer can open the page.
+name: mabega-ep07
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: [--config.file=/etc/mabega/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=1y, --web.enable-otlp-receiver]
+    volumes: [".:/etc/mabega:ro", "metrics:/prometheus", "signals:/signals"]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-9095}:9090"]
+    mem_limit: 1g
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: [--config=/etc/mabega/collector.yaml]
+    user: "0"                                          # so that it may write its two files
+    environment: {PROMETHEUS: "http://prometheus:9090", SIGNALS: /signals}
+    volumes: [".:/etc/mabega:ro", "signals:/signals"]
+    depends_on: [prometheus]
+    mem_limit: 512m
+  bench:
+    build: {context: .., dockerfile: ep07_watch/Dockerfile}
+    volumes: ["..:/repo:ro", "signals:/signals"]
+    depends_on: [collector]
+    mem_limit: 2500m
+volumes: {metrics: {}, signals: {}}

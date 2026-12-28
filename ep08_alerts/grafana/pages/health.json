@@ -1,0 +1,342 @@
+{
+ "uid": "health",
+ "title": "Can I use the report?",
+ "timezone": "Africa/Nairobi",
+ "editable": false,
+ "schemaVersion": 39,
+ "time": {
+  "from": "2026-11-02T03:00:00.000Z",
+  "to": "2026-12-01T06:00:00.000Z"
+ },
+ "timepicker": {},
+ "panels": [
+  {
+   "id": 1,
+   "type": "stat",
+   "title": "Can I use this morning's finance report?",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "report_state",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "2": {
+         "text": "YES",
+         "color": "#2E8B57"
+        },
+        "1": {
+         "text": "YES, BUT READ BELOW",
+         "color": "#D9A21B"
+        },
+        "0": {
+         "text": "NO",
+         "color": "#C0392B"
+        }
+       }
+      }
+     ],
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#C0392B",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Clinics in the report, out of 20",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "report_clinics_complete",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#C0392B",
+        "value": null
+       },
+       {
+        "color": "#D9A21B",
+        "value": 18
+       },
+       {
+        "color": "#2E8B57",
+        "value": 20
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Shillings not in it yet, about",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "report_shillings_missing",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "textMode": "value",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "locale",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "text",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 4,
+   "type": "text",
+   "title": "Who is on it",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 8,
+    "h": 5
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "vector(1)",
+     "refId": "A",
+     "instant": true,
+     "range": false
+    }
+   ],
+   "options": {
+    "mode": "markdown",
+    "content": "**Moraa** phones the clinics.\n\n**Wekesa** looks after the system.\n\nThis page is new every morning at 06:00."
+   }
+  },
+  {
+   "id": 5,
+   "type": "table",
+   "title": "Not in the report, and why",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 11,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "report_clinic_out",
+     "refId": "A",
+     "instant": true,
+     "range": false,
+     "format": "table"
+    }
+   ],
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "excludeByName": {
+       "Time": true,
+       "Value": true,
+       "__name__": true
+      },
+      "indexByName": {
+       "clinic": 0,
+       "why": 1
+      },
+      "renameByName": {
+       "clinic": "Clinic",
+       "why": "Why"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "state-timeline",
+   "title": "The last 30 mornings",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 24,
+    "h": 6
+   },
+   "targets": [
+    {
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prom"
+     },
+     "expr": "report_state",
+     "refId": "A",
+     "instant": false,
+     "range": true,
+     "legendFormat": "report"
+    }
+   ],
+   "options": {
+    "showValue": "never",
+    "mergeValues": false,
+    "legend": {
+     "displayMode": "hidden",
+     "showLegend": false
+    }
+   },
+   "fieldConfig": {
+    "defaults": {
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "2": {
+         "text": "YES",
+         "color": "#2E8B57"
+        },
+        "1": {
+         "text": "YES, BUT READ BELOW",
+         "color": "#D9A21B"
+        },
+        "0": {
+         "text": "NO",
+         "color": "#C0392B"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "fillOpacity": 85
+     }
+    },
+    "overrides": []
+   }
+  }
+ ],
+ "tags": [
+  "mabega"
+ ],
+ "version": 1
+}

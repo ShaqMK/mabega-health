@@ -1,0 +1,5 @@
+groups:
+  - name: claims
+    owner: {name: Moraa, email: claims@example.com}
+  - name: finance
+    owner: {name: Kilonzo, email: finance@example.com}

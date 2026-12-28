@@ -1,0 +1,16 @@
+# Copy to .github/workflows/contract.yml. It runs on every pull request that touches the contract.
+name: contract
+on:
+  pull_request:
+    paths: ["ep04_contract/claims.v1.yaml"]
+jobs:
+  breaking:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v6
+        with: {python-version: "3.13"}
+      - run: pip install "datacontract-cli==1.3.1"
+      - run: git show origin/${{ github.base_ref }}:ep04_contract/claims.v1.yaml > old.yaml
+      - run: datacontract breaking old.yaml ep04_contract/claims.v1.yaml

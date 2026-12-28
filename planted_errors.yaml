@@ -1,0 +1,24 @@
+# The 20 errors planted in November 2026. One entry each: what, where, which day, and how a person would notice.
+# Read by scripts/plant.py (which plants them) and scoreboard/ (which counts them). No check may ever read this file.
+month: 2026-11
+errors:
+  - {id: 1,  kind: empty_payments,     day: 5,  what: "The payments file arrives with no rows",                  notice: "The payments report shows zero"}
+  - {id: 2,  kind: yesterday_again,    day: 10, clinic: C09, what: "Yesterday's claims, sent under today's name", notice: "Two days look identical"}
+  - {id: 3,  kind: sent_twice,         day: 4,  clinic: C03, what: "The same claims file, sent twice",           notice: "The clinic's total is too high"}
+  - {id: 4,  kind: sent_twice_new_ids, day: 12, clinic: C06, what: "The same claims, with new claim numbers",    notice: "A member asks about a double claim"}
+  - {id: 5,  kind: clinic_silent,      day: 17, clinic: C11, what: "One clinic sends nothing",                   notice: "The clinic asks where its money is"}
+  - {id: 6,  kind: cut_off,            day: 18, clinic: C02, what: "A file is cut off halfway",                  notice: "The clinic's total is too low"}
+  - {id: 7,  kind: late,               day: 19, clinic: C01, what: "A file arrives five hours late",             notice: "The morning report is missing a clinic"}
+  - {id: 8,  kind: column_renamed,     day: 20, clinic: C05, what: "amount_ksh becomes amount",                  notice: "The load stops, or a column is blank"}
+  - {id: 9,  kind: day_month_swapped,  day: 3,  clinic: C08, what: "3 November becomes 11 March",                notice: "Claims turn up in the wrong month"}
+  - {id: 10, kind: zeros_lost,         day: 11, clinic: C12, what: "Member numbers lose their leading zeros",    notice: "Members can't be found"}
+  - {id: 11, kind: cents,              day: 13, clinic: C07, what: "Medicine amounts in cents, not shillings",   notice: "One clinic is suddenly very expensive"}
+  - {id: 12, kind: doubled,            day: 16, what: "Every amount from every clinic is doubled",               notice: "The day costs twice the usual"}
+  - {id: 13, kind: negative,           day: 6,  clinic: C04, rows: 5, what: "Claim amounts below zero",          notice: "The total is slightly low"}
+  - {id: 14, kind: missing_amount,     day: 9,  clinic: C10, rows: 6, what: "Claims with no amount",             notice: "The average looks odd"}
+  - {id: 15, kind: new_visit_type,     day: 23, clinic: C13, rows: 9, what: "A visit type nobody agreed",        notice: "A new line appears in a report"}
+  - {id: 16, kind: unknown_member,     day: 24, clinic: C14, rows: 7, what: "Claims for members who don't exist", notice: "A payment comes back"}
+  - {id: 17, kind: codes_swapped,      day: 25, last_day: 30, clinic: C15, other: C16, what: "Two clinics' codes are swapped", notice: "A clinic disputes its statement"}
+  - {id: 18, kind: overpaid,           day: 27, rows: 4, what: "Payments larger than their claims",              notice: "An audit, months later"}
+  - {id: 19, kind: price_creep,        day: 16, last_day: 30, clinic: C17, percent: 2, what: "Amounts creep up 2% a day", notice: "Nobody, for weeks"}
+  - {id: 20, kind: typo,               day: 19, clinic: C18, what: "One amount with two digits swapped",         notice: "Only the clinic's paper shows it"}

@@ -1,0 +1,6 @@
+# What you get if you don't think about it: one message for every alarm
+global: {smtp_smarthost: "mailbox:2525", smtp_from: "alarms@mabega.example", smtp_require_tls: false}
+route: {receiver: everyone, group_by: ["..."], group_wait: 1s}
+receivers:
+  - name: everyone
+    email_configs: [{to: "team@mabega.example", html: "", text: "{{ range .Alerts }}{{ .Labels.alertname }} {{ .Labels.clinic }}\n{{ end }}"}]

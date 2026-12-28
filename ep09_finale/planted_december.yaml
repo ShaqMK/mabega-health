@@ -1,0 +1,34 @@
+# December's mistakes. 1 to 20: the same kinds as November, in places drawn by chance. 21 to 30: kinds no check was written for.
+# Written and saved before any check had seen December. Only plant.py and the scoreboard may read it.
+month: 2026-12
+errors:
+  - {id: 1, kind: empty_payments, day: 20, what: The payments file arrives with no rows, notice: The payments report shows zero}
+  - {id: 2, kind: yesterday_again, day: 18, clinic: C20, what: 'Yesterday''s claims, sent under today''s name', notice: Two days look identical}
+  - {id: 3, kind: sent_twice, day: 4, clinic: C16, what: 'The same claims file, sent twice', notice: The clinic's total is too high}
+  - {id: 4, kind: sent_twice_new_ids, day: 18, clinic: C16, what: 'The same claims, with new claim numbers', notice: A member asks about a double claim}
+  - {id: 5, kind: clinic_silent, day: 6, clinic: C08, what: One clinic sends nothing, notice: The clinic asks where its money is}
+  - {id: 6, kind: cut_off, day: 8, clinic: C02, what: A file is cut off halfway, notice: The clinic's total is too low}
+  - {id: 7, kind: late, day: 27, clinic: C01, what: A file arrives five hours late, notice: The morning report is missing a clinic}
+  - {id: 8, kind: column_renamed, day: 10, clinic: C12, what: amount_ksh becomes amount, notice: 'The load stops, or a column is blank'}
+  - {id: 9, kind: day_month_swapped, day: 9, clinic: C18, what: Day and month change places, notice: Claims turn up in the wrong month}
+  - {id: 10, kind: zeros_lost, day: 6, clinic: C01, what: Member numbers lose their leading zeros, notice: Members can't be found}
+  - {id: 11, kind: cents, day: 6, clinic: C19, what: 'Medicine amounts in cents, not shillings', notice: One clinic is suddenly very expensive}
+  - {id: 12, kind: doubled, day: 15, what: Every amount from every clinic is doubled, notice: The day costs twice the usual}
+  - {id: 13, kind: negative, day: 8, clinic: C08, rows: 5, what: Claim amounts below zero, notice: The total is slightly low}
+  - {id: 14, kind: missing_amount, day: 7, clinic: C11, rows: 6, what: Claims with no amount, notice: The average looks odd}
+  - {id: 15, kind: new_visit_type, day: 2, clinic: C15, rows: 9, what: A visit type nobody agreed, notice: A new line appears in a report}
+  - {id: 16, kind: unknown_member, day: 23, clinic: C05, rows: 7, what: Claims for members who don't exist, notice: A payment comes back}
+  - {id: 17, kind: codes_swapped, day: 15, last_day: 31, clinic: C06, other: C03, what: Two clinics' codes are swapped, notice: A clinic disputes its statement}
+  - {id: 18, kind: overpaid, day: 27, rows: 4, what: Payments larger than their claims, notice: 'An audit, months later'}
+  - {id: 19, kind: price_creep, day: 16, last_day: 31, clinic: C10, percent: 2, what: Amounts creep up 2% a day, notice: 'Nobody, for weeks'}
+  - {id: 20, kind: typo, day: 19, clinic: C05, what: One amount with two digits swapped, notice: Only the clinic's paper shows it}
+  - {id: 21, kind: rows_from_another, day: 12, clinic: C07, rows: 6, other: C19, what: Six rows of another clinic in the file, notice: The other clinic is six claims short}
+  - {id: 22, kind: amount_with_comma, day: 14, clinic: C09, what: 'Amounts written 1,200 and not 1200', notice: The load stops}
+  - {id: 23, kind: last_row_lost, day: 27, clinic: C02, what: The last row of a file is lost, notice: One member asks about a claim}
+  - {id: 24, kind: columns_swapped, day: 17, clinic: C15, what: The quantity and amount columns change places, notice: Very cheap claims for many packs}
+  - {id: 25, kind: wrong_type, day: 30, clinic: C09, rows: 5, what: Dental visits written down as lab visits, notice: The dental budget looks too good}
+  - {id: 26, kind: quantity_ten, day: 14, clinic: C01, rows: 3, what: '10 packs typed, and not 1', notice: A member has medicine for a year}
+  - {id: 27, kind: another_member, day: 31, clinic: C07, rows: 4, what: The claim is on another member's number, notice: A member sees a visit that wasn't theirs}
+  - {id: 28, kind: payments_twice, day: 16, what: 'A day''s payments sent again, with new numbers', notice: The bank account is too low}
+  - {id: 29, kind: last_week_again, day: 31, clinic: C05, what: 'Last week''s claims again, with new dates and numbers', notice: A clinic's month is a bit high}
+  - {id: 30, kind: closed_too_early, day: 18, clinic: C11, what: The clinic makes its file before closing time, notice: The evening's claims never come}

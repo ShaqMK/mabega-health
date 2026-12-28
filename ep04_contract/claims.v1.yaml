@@ -1,0 +1,35 @@
+# The agreement between Mabega Health and the clinics, in the Open Data Contract Standard (ODCS)
+apiVersion: v3.2.0
+kind: DataContract
+id: claims-daily
+name: Daily claims from each clinic
+version: 1.0.0
+status: active
+description:
+  purpose: One file per clinic per day, so that claims can be checked and paid
+  limitations: Amounts are whole Kenyan shillings, never cents
+team:
+  name: claims-data
+  members:
+    - {username: moraa, role: owner}
+    - {username: wekesa, role: data engineer}
+servers:
+  - {server: arrived, type: local, path: "${CLAIMS_FILE}", format: csv}
+schema:
+  - name: claims
+    properties:
+      - {name: claim_id, logicalType: string, physicalType: varchar, required: true, unique: true}
+      - {name: member_no, logicalType: string, physicalType: varchar, required: true, logicalTypeOptions: {pattern: '^[0-9]{7}$'}}
+      - {name: clinic_code, logicalType: string, physicalType: varchar, required: true, logicalTypeOptions: {pattern: '^C[0-9]{2}$'}}
+      - {name: visit_date, logicalType: date, physicalType: date, required: true}
+      - name: visit_type
+        logicalType: string
+        physicalType: varchar
+        required: true
+        enum: [{value: consultation}, {value: lab}, {value: pharmacy}, {value: dental}, {value: optical}]
+      - {name: medicine_code, logicalType: string, physicalType: varchar}
+      - {name: quantity, logicalType: integer, physicalType: integer}
+      - {name: amount_ksh, description: Whole Kenyan shillings, logicalType: integer, physicalType: bigint, required: true, logicalTypeOptions: {minimum: 1}}
+slaProperties:
+  - {property: frequency, value: 1, unit: d}
+  - {property: latency, value: "06:00", element: claims.visit_date, description: The file for each day arrives by 06:00 the next morning}

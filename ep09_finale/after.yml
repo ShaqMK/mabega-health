@@ -1,0 +1,8 @@
+# The alarm we added after 15 December. NightDidNotRun (Episode 8) waits 26 hours, so a night that falls over at 06:00 rings at 08:00
+groups:
+  - name: after_the_incident
+    rules:
+      - alert: NightNotFinished
+        expr: last_over_time(mabega_night_last_success_seconds[7d]) < scalar(vector(time() - time() % 86400)) and on() (hour() * 60 + minute() >= 3 * 60 + 15)
+        labels: {owner: Wekesa, level: phone}
+        annotations: {what: "It's 06:15, and tonight's run hasn't finished.", reports: all of them, do: "open the trace, and look for the red step", by: "07:30", runbook: "https://example.com/mabega/runbooks/NightDidNotRun.md"}

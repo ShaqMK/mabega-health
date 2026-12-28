@@ -1,0 +1,13 @@
+# promtool test rules after_test.yml     00:00 here is 03:00 in Nairobi. The night succeeds at 06:00 on the first day (3h), and falls over on the second
+rule_files: [after.yml, ../ep08_alerts/rules.yml]
+evaluation_interval: 1m
+tests:
+  - name: the night falls over
+    interval: 1m
+    input_series: [{series: mabega_night_last_success_seconds, values: "_x180 10800x5 _x3000"}]
+    alert_rule_test:
+      - {eval_time: 4h, alertname: NightNotFinished, exp_alerts: []}
+      - {eval_time: 27h14m, alertname: NightNotFinished, exp_alerts: []}
+      - {eval_time: 27h15m, alertname: NightNotFinished, exp_alerts: [{exp_labels: {owner: Wekesa, level: phone}, exp_annotations: {what: "It's 06:15, and tonight's run hasn't finished.", reports: all of them, do: "open the trace, and look for the red step", by: "07:30", runbook: "https://example.com/mabega/runbooks/NightDidNotRun.md"}}]}
+      - {eval_time: 29h, alertname: NightDidNotRun, exp_alerts: []}
+      - {eval_time: 29h1m, alertname: NightDidNotRun, exp_alerts: [{exp_labels: {owner: Wekesa, level: phone}, exp_annotations: {what: "The night didn't finish. Nothing has been checked.", reports: all of them, do: "start the night again, then read its log", by: "07:00", runbook: "https://example.com/mabega/runbooks/NightDidNotRun.md"}}]}

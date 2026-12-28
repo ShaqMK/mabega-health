@@ -1,0 +1,29 @@
+# Every rule has an owner, a level (phone, email or page), and says what to do. check_rules.py refuses one that doesn't
+groups:
+  - name: mabega
+    rules:
+      - alert: NightDidNotRun
+        expr: time() - last_over_time(mabega_night_last_success_seconds[7d]) > 26 * 3600 or absent_over_time(mabega_night_last_success_seconds[7d])
+        labels: {owner: Wekesa, level: phone}
+        annotations: {what: "The night didn't finish. Nothing has been checked.", reports: all of them, do: "start the night again, then read its log", by: "07:00", runbook: "https://example.com/mabega/runbooks/NightDidNotRun.md"}
+      - alert: NoFilesToday
+        expr: count(last_over_time(mabega_file_landed_seconds[2d]) < scalar(vector(time() - time() % 86400)) and on() hour() >= 3) > 10
+        labels: {owner: Wekesa, level: phone}
+        annotations: {what: "{{ $value }} of 20 clinics have sent nothing today. That's one fault, probably ours.", reports: all of them, do: "check that our own upload page is up", by: "07:00", runbook: "https://example.com/mabega/runbooks/NoFilesToday.md"}
+      - alert: WholeDayWrong
+        expr: count by (reason) (last_over_time(mabega_file_set_aside{reason!="none"}[20h]) == 1) > 10
+        labels: {owner: Wekesa, level: phone}
+        annotations: {what: "{{ $value }} of 20 clinics are wrong in the same way. That's one fault, probably ours.", reports: "finance_report, clinic_statements", do: "stop the finance report, then look at what they share", by: "08:00", runbook: "https://example.com/mabega/runbooks/WholeDayWrong.md"}
+      - alert: ClinicFileMissing
+        expr: last_over_time(mabega_file_landed_seconds[2d]) < scalar(vector(time() - time() % 86400)) and on() hour() >= 3
+        for: 5m
+        labels: {owner: Moraa, level: page}
+        annotations: {what: "{{ $labels.clinic }}: nothing came yet.", reports: "finance_report, clinic_statements, visits_by_type, medicines_used", do: "wait until 09:00", by: "09:00", runbook: "https://example.com/mabega/runbooks/ClinicFileMissing.md"}
+      - alert: ClinicFileStillMissing
+        expr: last_over_time(mabega_file_landed_seconds[2d]) < scalar(vector(time() - time() % 86400)) and on() hour() >= 6
+        labels: {owner: Moraa, level: phone}
+        annotations: {what: "{{ $labels.clinic }}: nothing came.", reports: "finance_report, clinic_statements, visits_by_type, medicines_used", do: "phone the clinic", by: "09:30", runbook: "https://example.com/mabega/runbooks/ClinicFileStillMissing.md"}
+      - alert: FileSentBack
+        expr: last_over_time(mabega_file_set_aside{reason!="none"}[20h]) == 1
+        labels: {owner: Moraa, level: email}
+        annotations: {what: "{{ $labels.clinic }}: {{ $labels.reason }}.", reports: "see the runbook: it depends on the column", do: "send the file back, with this reason", by: "09:00", runbook: "https://example.com/mabega/runbooks/FileSentBack.md"}

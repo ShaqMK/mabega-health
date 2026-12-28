@@ -1,0 +1,15 @@
+sources:
+  - name: landing
+    schema: main
+    tables: [{name: claims}, {name: payments}, {name: members}]
+models:
+  - name: stg_claims
+    columns:
+      - name: claim_id
+        data_tests: [unique]
+      - name: amount_ksh
+        data_tests: [not_null]
+      - name: member_no
+        data_tests:
+          - relationships:
+              arguments: {to: "source('landing', 'members')", field: member_no}

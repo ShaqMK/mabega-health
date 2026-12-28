@@ -1,0 +1,12 @@
+# The Collector: one door for all three. Metrics go on to Prometheus. Logs and traces are kept in two files here
+receivers:
+  otlp: {protocols: {http: {endpoint: "0.0.0.0:4318"}}}
+exporters:
+  otlp_http/prometheus: {endpoint: "${env:PROMETHEUS}/api/v1/otlp", tls: {insecure: true}}
+  file/traces: {path: "${env:SIGNALS}/traces.jsonl"}
+  file/logs: {path: "${env:SIGNALS}/logs.jsonl"}
+service:
+  pipelines:
+    metrics: {receivers: [otlp], exporters: [otlp_http/prometheus]}
+    traces: {receivers: [otlp], exporters: [file/traces]}
+    logs: {receivers: [otlp], exporters: [file/logs]}

@@ -1,0 +1,18 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: claims-daily
+name: Daily claims from each clinic
+version: 1.0.0
+status: active
+team: {name: claims-data}
+servers:
+  - {server: arrived, type: local, path: "${CLAIMS_FILE}", format: csv}
+schema:
+  - name: claims
+    properties:
+      - {name: claim_id, logicalType: string, physicalType: varchar, required: true, unique: true}
+      - {name: member_no, logicalType: string, physicalType: varchar, required: true, logicalTypeOptions: {pattern: '^[0-9]{7}$'}}
+      - {name: clinic_code, logicalType: string, physicalType: varchar, required: true}
+      - {name: visit_date, logicalType: date, physicalType: date, required: true}
+      - {name: visit_type, logicalType: string, physicalType: varchar, required: true}
+      - {name: amount_ksh, logicalType: integer, physicalType: bigint, required: true}

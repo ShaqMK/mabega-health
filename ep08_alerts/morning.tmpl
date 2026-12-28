@@ -1,0 +1,7 @@
+{{ define "subject" }}{{ .CommonLabels.owner }}, {{ len .Alerts.Firing }} to fix{{ if .CommonLabels.morning }}, morning of {{ .CommonLabels.morning }}{{ end }}{{ end }}
+{{ define "body" }}{{ range .Alerts.Firing }}{{ .Annotations.what }}
+  Reports: {{ .Annotations.reports }}
+  Do: {{ .Annotations.do }}
+  By: {{ .Annotations.by }}
+  Help: {{ .Annotations.runbook }}
+{{ end }}{{ end }}

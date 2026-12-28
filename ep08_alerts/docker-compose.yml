@@ -1,0 +1,54 @@
+# Episode 8: Prometheus, Alertmanager and Grafana. Two pages open on your own computer only: Grafana 3060, Alertmanager 9093.
+name: mabega-ep08
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    command: [--config.file=/etc/mabega/prometheus.yml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=1y, --web.enable-otlp-receiver]
+    volumes: [".:/etc/mabega:ro", "metrics:/prometheus", "signals:/signals"]
+    mem_limit: 1g
+  collector:
+    image: otel/opentelemetry-collector-contrib:0.167.0
+    command: [--config=/etc/watch/collector.yaml]
+    user: "0"                                          # so that it may write its two files
+    environment: {PROMETHEUS: "http://prometheus:9090", SIGNALS: /signals}
+    volumes: ["../ep07_watch:/etc/watch:ro", "signals:/signals"]
+    depends_on: [prometheus]
+    mem_limit: 512m
+  alertmanager:                                        # our settings
+    image: prom/alertmanager:v0.35.1
+    command: [--config.file=/etc/mabega/alertmanager.yml, --storage.path=/alertmanager, --cluster.listen-address=]
+    volumes: [".:/etc/mabega:ro"]
+    ports: ["127.0.0.1:${ALERTMANAGER_PORT:-9093}:9093"]
+    mem_limit: 256m
+  plain:                                               # one message for every alarm, to compare
+    image: prom/alertmanager:v0.35.1
+    command: [--config.file=/etc/mabega/plain.yml, --storage.path=/alertmanager, --cluster.listen-address=]
+    volumes: [".:/etc/mabega:ro"]
+    mem_limit: 256m
+  mailbox:                                             # keeps the messages. Nothing leaves your computer
+    build: {context: .., dockerfile: ep07_watch/Dockerfile}
+    command: [python, /repo/ep08_alerts/mailbox.py]
+    environment: {MAILBOX: /signals/mail.jsonl}
+    volumes: ["..:/repo:ro", "signals:/signals"]
+    mem_limit: 256m
+  grafana:
+    image: grafana/grafana:13.4.1
+    environment:                                       # no login and no password: everyone on this computer may look, and nobody may change anything
+      PROMETHEUS: http://prometheus:9090
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_PATHS_PROVISIONING: /etc/mabega/grafana/provisioning
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/mabega/grafana/pages/health.json
+    volumes: [".:/etc/mabega:ro"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3060}:3000"]
+    depends_on: [prometheus]
+    mem_limit: 1g
+  bench:
+    build: {context: .., dockerfile: ep07_watch/Dockerfile}
+    environment: {MAILBOX: /signals/mail.jsonl, ALERTMANAGER: "http://alertmanager:9093", GRAFANA: "http://grafana:3000"}
+    volumes: ["..:/repo:ro", "signals:/signals"]
+    mem_limit: 2500m
+volumes: {metrics: {}, signals: {}}

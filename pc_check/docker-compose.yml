@@ -1,0 +1,25 @@
+# A short check, not an episode: does this season's dbt project run on dbt version 2, and does Marquez 0.51.1 take today's OpenLineage events?
+name: mabega-check
+services:
+  db:
+    image: postgres:14
+    environment: {POSTGRES_USER: marquez, POSTGRES_PASSWORD: marquez, POSTGRES_DB: marquez}     # Marquez's own development login. Nothing outside this check can reach it
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U marquez"], interval: 3s, retries: 30}
+    mem_limit: 512m
+  marquez:
+    image: marquezproject/marquez:0.51.1
+    environment: {MARQUEZ_PORT: "5000", MARQUEZ_ADMIN_PORT: "5001", POSTGRES_HOST: db, SEARCH_ENABLED: "false", JAVA_OPTS: "-Xmx768m"}
+    depends_on: {db: {condition: service_healthy}}
+    mem_limit: 1200m
+  web:
+    image: marquezproject/marquez-web:0.51.1
+    environment: {MARQUEZ_HOST: marquez, MARQUEZ_PORT: "5000", WEB_PORT: "3000"}
+    ports: ["127.0.0.1:${MARQUEZ_WEB_PORT:-3050}:3000"]
+    depends_on: [marquez]
+    mem_limit: 512m
+  bench:
+    image: python:3.12-slim
+    command: sleep infinity
+    environment: {MABEGA_DATA: /work/data, DBT_SEND_ANONYMOUS_USAGE_STATS: "false", PYTHONDONTWRITEBYTECODE: "1"}
+    volumes: ["..:/repo:ro"]
+    mem_limit: 2500m

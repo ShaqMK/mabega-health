@@ -1,0 +1,24 @@
+# One message for each person and each morning, and only what that person can act on
+global: {smtp_smarthost: "mailbox:2525", smtp_from: "alarms@mabega.example", smtp_require_tls: false}
+templates: [/etc/mabega/morning.tmpl]
+route:
+  receiver: page_only                      # anything without a level only shows on the health page
+  group_by: [morning, owner]
+  group_wait: 1s                           # in real life 5m: wait for the rest of the morning's alarms
+  group_interval: 10m
+  repeat_interval: 24h
+  routes:
+    - {matchers: [level="phone"], receiver: phone, group_by: [morning, alertname]}       # a phone alarm never waits behind another kind
+    - {matchers: [level="email", owner="Moraa"], receiver: moraa}
+    - {matchers: [level="email", owner="Wekesa"], receiver: wekesa}
+inhibit_rules:                             # one big alarm holds back the small ones it explains
+  - {source_matchers: [alertname=~"NightDidNotRun|NoFilesToday|WholeDayWrong"], target_matchers: [alertname=~"ClinicFileMissing|ClinicFileStillMissing|FileSentBack"], equal: [morning]}
+  - {source_matchers: [alertname="ClinicFileStillMissing"], target_matchers: [alertname="ClinicFileMissing"], equal: [morning, clinic]}
+receivers:
+  - name: page_only
+  - name: phone
+    email_configs: [{to: "phone@mabega.example", html: "", headers: {Subject: '{{ template "subject" . }}'}, text: '{{ template "body" . }}'}]
+  - name: moraa
+    email_configs: [{to: "moraa@mabega.example", html: "", headers: {Subject: '{{ template "subject" . }}'}, text: '{{ template "body" . }}'}]
+  - name: wekesa
+    email_configs: [{to: "wekesa@mabega.example", html: "", headers: {Subject: '{{ template "subject" . }}'}, text: '{{ template "body" . }}'}]

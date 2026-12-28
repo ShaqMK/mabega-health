@@ -1,0 +1,23 @@
+sources:
+  - name: warehouse
+    schema: main
+    tables:
+      - {name: claims, columns: [{name: claim_id, data_type: varchar}, {name: member_no, data_type: varchar}, {name: clinic_code, data_type: varchar}, {name: visit_date, data_type: date}, {name: visit_type, data_type: varchar}, {name: medicine_code, data_type: varchar}, {name: quantity, data_type: integer}, {name: amount_ksh, data_type: bigint}]}
+      - {name: payments, columns: [{name: claim_id, data_type: varchar}, {name: paid_date, data_type: date}, {name: amount_ksh, data_type: bigint}]}
+      - {name: members}
+models:                     # list every column and its type. Without the name, Marquez drops its column lineage. Without the type, its column search fails
+  - name: stg_claims
+    columns:
+      - {name: claim_id, data_type: varchar, data_tests: [not_null]}
+      - {name: amount_ksh, data_type: bigint, data_tests: [not_null]}
+      - {name: member_no, data_type: varchar}
+      - {name: clinic_code, data_type: varchar}
+      - {name: visit_date, data_type: date}
+      - {name: visit_type, data_type: varchar}
+      - {name: medicine_code, data_type: varchar}
+      - {name: quantity, data_type: integer}
+  - {name: finance_report, columns: [{name: month, data_type: timestamp}, {name: claimed_ksh, data_type: hugeint}]}
+  - {name: clinic_statements, columns: [{name: clinic_code, data_type: varchar}, {name: claimed_ksh, data_type: hugeint}, {name: paid_ksh, data_type: hugeint}]}
+  - {name: visits_by_type, columns: [{name: visit_type, data_type: varchar}, {name: visits, data_type: bigint}]}
+  - {name: medicines_used, columns: [{name: medicine_code, data_type: varchar}, {name: packs, data_type: hugeint}]}
+  - {name: payments_sent, columns: [{name: paid_date, data_type: date}, {name: paid_ksh, data_type: hugeint}]}

@@ -1,0 +1,11 @@
+.venv/
+data/
+*.duckdb
+*.duckdb.wal
+__pycache__/
+*.pyc
+.env
+logs/
+target/
+gx/
+*.log

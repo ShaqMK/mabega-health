@@ -1,0 +1,28 @@
+sources:
+  - name: landing
+    schema: main
+    tables: [{name: claims}, {name: payments}, {name: members}]
+models:
+  - name: stg_claims
+    config: {group: claims}
+    columns:
+      - name: claim_id
+        data_tests: [{unique: {config: {severity: "{{ var('severity', 'warn') }}"}}}]
+      - name: amount_ksh
+        data_tests: [{not_null: {config: {severity: "{{ var('severity', 'warn') }}"}}}]
+      - name: member_no
+        data_tests:
+          - relationships:
+              arguments: {to: "source('landing', 'members')", field: member_no}
+              config: {severity: "{{ var('severity', 'warn') }}"}
+  - name: claims
+    config: {group: claims}
+    columns:
+      - name: claim_id
+        data_tests: [unique, not_null]
+      - name: amount_ksh
+        data_tests: [not_null]
+      - name: member_no
+        data_tests: [{relationships: {arguments: {to: "source('landing', 'members')", field: member_no}}}]
+  - name: finance_report
+    config: {group: finance}

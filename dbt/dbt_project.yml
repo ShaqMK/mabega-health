@@ -1,0 +1,4 @@
+name: mabega
+version: "1.0"
+profile: mabega
+models: {mabega: {+materialized: table}}
